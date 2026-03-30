@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桜の分類</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #fdf6f0;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(255,182,193,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,192,203,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  h1 {
+    font-family: 'Zen Old Mincho', serif;
+    text-align: center;
+    font-size: 2rem;
+    color: #8b4060;
+    margin-bottom: 8px;
+    letter-spacing: 0.15em;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #b07090;
+    margin-bottom: 40px;
+  }
+
+  .photo-tag {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .photo-tag span {
+    display: inline-block;
+    background: linear-gradient(135deg, #e8788a, #d4627a);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 18px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 8px rgba(212,98,122,0.3);
+  }
+
+  /* ===== TREE ===== */
+  .tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* Root node */
+  .root {
+    background: linear-gradient(135deg, #c9506b, #a8405a);
+    color: #fff;
+    font-family: 'Zen Old Mincho', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 16px 48px;
+    border-radius: 50px;
+    letter-spacing: 0.2em;
+    box-shadow: 0 4px 20px rgba(168,64,90,0.35);
+    position: relative;
+  }
+
+  .root .petal {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.5;
+  }
+  .root .petal:nth-child(1) { top: -8px; left: -12px; transform: rotate(-30deg); }
+  .root .petal:nth-child(2) { bottom: -6px; right: -10px; transform: rotate(20deg); }
+
+  /* Vertical connector */
+  .vline {
+    width: 3px;
+    height: 32px;
+    background: linear-gradient(to bottom, #c9506b, #d4889a);
+  }
+
+  .vline-short {
+    width: 2px;
+    height: 20px;
+    background: #d4a0aa;
+  }
+
+  /* Branch row */
+  .branch-row {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    position: relative;
+    width: 100%;
+  }
+
+  .branch-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 2px;
+    background: #d4889a;
+  }
+
+  .branch-row.level1::before {
+    left: 25%;
+    right: 25%;
+  }
+
+  /* Branch item */
+  .branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .branch .vline-branch {
+    width: 2px;
+    height: 24px;
+    background: #d4889a;
+  }
+
+  /* Category node */
+  .category {
+    padding: 10px 20px;
+    border-radius: 16px;
+    text-align: center;
+    position: relative;
+    min-width: 140px;
+  }
+
+  .category .name {
+    font-weight: 900;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+  }
+
+  .category .desc {
+    font-size: 0.7rem;
+    margin-top: 3px;
+    opacity: 0.8;
+    line-height: 1.4;
+  }
+
+  .cat-hitoe {
+    background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+    color: #8b3a5a;
+    border: 2px solid #f48fb1;
+  }
+
+  .cat-yae {
+    background: linear-gradient(135deg, #f8bbd0, #f06292);
+    color: #fff;
+    border: 2px solid #ec407a;
+    box-shadow: 0 3px 12px rgba(236,64,122,0.25);
+  }
+
+  .cat-shidare {
+    background: linear-gradient(135deg, #fce4ec, #f3c0d0);
+    color: #8b3a5a;
+    border: 2px solid #e89aaf;
+  }
+
+  /* Variety cards */
+  .varieties {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    width: 100%;
+  }
+
+  .variety {
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px 14px;
+    text-align: center;
+    border: 1.5px solid #f0d0d8;
+    width: 90%;
+    max-width: 200px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .variety:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(200,100,130,0.15);
+  }
+
+  .variety .v-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #9b4060;
+  }
+
+  .variety .v-reading {
+    font-size: 0.65rem;
+    color: #c08090;
+    margin-top: 1px;
+  }
+
+  .variety .v-info {
+    font-size: 0.65rem;
+    color: #888;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .variety.highlight {
+    border: 2.5px solid #e91e63;
+    background: linear-gradient(135deg, #fff5f7, #fff);
+    position: relative;
+  }
+
+  .variety.highlight::after {
+    content: '📷 この写真！';
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    background: #e91e63;
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* Arrow connectors for varieties */
+  .var-connector {
+    width: 2px;
+    height: 14px;
+    background: #e0bfc5;
+  }
+
+  /* Legend */
+  .legend {
+    margin-top: 44px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px 24px;
+    border: 1.5px solid #f0d0d8;
+    font-size: 0.78rem;
+    color: #666;
+    line-height: 1.8;
+  }
+
+  .legend-title {
+    font-weight: 900;
+    color: #9b4060;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .legend p {
+    margin-bottom: 4px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    h1 { font-size: 1.4rem; }
+    .root { font-size: 1.2rem; padding: 12px 32px; }
+    .branch-row.level1::before { left: 10%; right: 10%; }
+    .category { min-width: 100px; padding: 8px 10px; }
+    .category .name { font-size: 0.85rem; }
+    .variety { max-width: 160px; padding: 6px 10px; }
+    .variety .v-name { font-size: 0.75rem; }
+  }
+
+  /* Petal animation */
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  .falling-petal {
+    position: fixed;
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear forwards;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Falling petals -->
+<div class="falling-petal" style="left:5%; animation-duration:8s; animation-delay:0s;">🌸</div>
+<div class="falling-petal" style="left:20%; animation-duration:10s; animation-delay:2s;">🌸</div>
+<div class="falling-petal" style="left:45%; animation-duration:9s; animation-delay:1s;">🌸</div>
+<div class="falling-petal" style="left:70%; animation-duration:11s; animation-delay:3s;">🌸</div>
+<div class="falling-petal" style="left:90%; animation-duration:8.5s; animation-delay:0.5s;">🌸</div>
+
+<div class="container">
+  <h1>🌸 桜の分類マップ</h1>
+  <p class="subtitle">大枠から品種まで、ざっくり枝分かれ</p>
+
+  <div class="tree">
+    <!-- Root -->
+    <div class="root">
+      <span class="petal">🌸</span>
+      桜（サクラ）
+      <span class="petal">🌸</span>
+    </div>
+
+    <div class="vline"></div>
+
+    <!-- Level 1 branches -->
+    <div class="branch-row level1">
+      <!-- 一重咲き -->
+      <div class="branch">
+        <div class="vline-branch"></div>
+        <div class="category cat-hitoe">
+          <div class="name">一重咲き</div>
+          <div class="desc">花びら 5枚<br>シンプル・ひらひら</div>
+        </div>
+        <div class="var-connector"></div>
+        <div class="varieties">
+          <div class="variety">
+            <div class="v-name">ソメイヨシノ</div>
+            <div class="v-reading">染井吉野</div>
+            <div class="v-info">日本の桜の約8割。<br>薄ピンク→白に変化</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">ヤマザクラ</div>
+            <div class="v-reading">山桜</div>
+            <div class="v-info">野生種。花と葉が<br>同時に出る</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">オオシマザクラ</div>
+            <div class="v-reading">大島桜</div>
+            <div class="v-info">白い花。桜餅の葉は<br>この桜の葉</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">カワヅザクラ</div>
+            <div class="v-reading">河津桜</div>
+            <div class="v-info">2月に咲く早咲き。<br>濃いピンク</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 八重咲き -->
+      <div class="branch">
+        <div class="vline-branch"></div>
+        <div class="category cat-yae">
+          <div class="name">八重咲き</div>
+          <div class="desc">花びら 10〜50枚<br>モコモコ・ポンポン</div>
+        </div>
+        <div class="var-connector"></div>
+        <div class="varieties">
+          <div class="variety highlight">
+            <div class="v-name">関山（カンザン）</div>
+            <div class="v-reading">八重桜の代表格</div>
+            <div class="v-info">濃いピンク。赤茶の<br>若葉が同時に出る</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">一葉（イチヨウ）</div>
+            <div class="v-reading">淡いピンク〜白</div>
+            <div class="v-info">花の中に葉のような<br>ものが1本ある</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">普賢象（フゲンゾウ）</div>
+            <div class="v-reading">淡いピンク→白</div>
+            <div class="v-info">花びら30〜40枚。<br>象の鼻に見える雌しべ</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">御衣黄（ギョイコウ）</div>
+            <div class="v-reading">珍しい緑色の桜</div>
+            <div class="v-info">緑→黄→ピンクに<br>色が変化する</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 枝垂れ -->
+      <div class="branch">
+        <div class="vline-branch"></div>
+        <div class="category cat-shidare">
+          <div class="name">枝垂れ桜</div>
+          <div class="desc">枝が下に垂れる<br>樹形が特徴</div>
+        </div>
+        <div class="var-connector"></div>
+        <div class="varieties">
+          <div class="variety">
+            <div class="v-name">シダレザクラ</div>
+            <div class="v-reading">枝垂桜（エドヒガン系）</div>
+            <div class="v-info">一重咲き。<br>京都の名所に多い</div>
+          </div>
+          <div class="var-connector"></div>
+          <div class="variety">
+            <div class="v-name">ヤエベニシダレ</div>
+            <div class="v-reading">八重紅枝垂</div>
+            <div class="v-info">八重 × 枝垂れ。<br>濃ピンクで華やか</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-title">ポイント整理</div>
+    <p>桜は大きく「花びらの枚数」と「樹形（枝の形）」で分けられます。</p>
+    <p>一重咲き（5枚）がいわゆる普通の桜。八重咲き（10枚以上）がモコモコのやつ。</p>
+    <p>枝垂れ桜は枝の形の分類なので、一重も八重もあります。</p>
+    <p>さっきの写真は <strong>八重桜 → 関山（カンザン）</strong> の可能性が高いです。</p>
+    <p>ソメイヨシノが散った後、2〜3週間遅れて咲くのが八重桜の特徴です。</p>
+  </div>
+</div>
+
+</body>
+</html>
